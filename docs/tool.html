@@ -212,7 +212,7 @@ function run() {
   const all = candidates(src);
   tableEl.innerHTML = '<tr><th>candidate</th><th>score</th><th>usable</th><th>used</th></tr>' + all
     .slice(0,5).map(c => `<tr><td>${c.name}</td><td>${c.score.toFixed(1)}</td>` +
-      `<td>${c.gated?'yes':'no'}</td><td>${best && c.name===best.name?'←':'':''}</td></tr>`).join('');
+      `<td>${c.gated?'yes':'no'}</td><td>${best && c.name===best.name?'←':''}</td></tr>`).join('');
 }
 
 // ---- whole-file repair -------------------------------------------------
