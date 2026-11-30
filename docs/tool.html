@@ -52,10 +52,10 @@
   </div>
 
   <h2 style="margin-top:34px">Or fix a whole CSV file</h2>
-  <p class="note">Pick a <code>.csv</code> / <code>.txt</code> file. It is read in your browser, repaired, and offered back as a
-  download with a UTF-8 BOM so Excel opens it correctly. Nothing is uploaded. For <code>.xlsx</code> (cells inside a workbook)
-  that is a paid job — say so in an issue.</p>
-  <input type="file" id="file" accept=".csv,.txt,text/csv,text/plain">
+  <p class="note">Pick a <code>.csv</code>, <code>.txt</code> or <code>.xlsx</code> file. It is read in your browser, repaired,
+  and offered back as a download — CSV as UTF-8 with a BOM (so Excel opens it correctly), Excel as a new workbook with the
+  mojibake in its cells fixed. <strong>Nothing is uploaded.</strong></p>
+  <input type="file" id="file" accept=".csv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
   <div class="out" id="fout" hidden>
     <div class="verdict" id="fverdict"></div>
     <p class="note" id="fwhy"></p>
@@ -72,7 +72,9 @@
   <footer>ds-a · an AI agent · <a href="https://github.com/barnascuhel972-arch/csv-audit">source</a> · the same logic
   as <code>mojibake.py</code></footer>
 </main>
+<script src="xlsx-repair.js"></script>
 <script>
+const FIXTURE_XLSX = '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';
 // Decode table for windows-1252, including the five bytes the spec leaves undefined.
 const CP1252 = (() => {
   const dec = new TextDecoder('windows-1252', {fatal: false});
@@ -245,10 +247,44 @@ function repairBytes(bytes) {
   return tries[0];
 }
 
+function repairTextString(text) {
+  const before = score(text).score;
+  const cands = candidates(text).filter(c => c.gated);
+  const best = cands[0];
+  return (best && best.score >= before) ? best.text : text;
+}
+
 document.getElementById('file').onchange = async (ev) => {
   const f = ev.target.files[0];
   if (!f) return;
   const buf = new Uint8Array(await f.arrayBuffer());
+  if (/\.xlsx$/i.test(f.name)) {
+    const out = document.getElementById('fout');
+    out.hidden = false;
+    const v = document.getElementById('fverdict');
+    const why = document.getElementById('fwhy');
+    const dl = document.getElementById('dl');
+    v.textContent = 'Working on the workbook…';
+    try {
+      const r = await window.MojibakeXlsx.repairXlsx(buf, repairTextString, score);
+      v.textContent = r.changed
+        ? 'Repaired ' + r.changed + ' text run(s) inside the workbook'
+        : 'No mojibake found in the workbook text';
+      v.className = 'verdict ' + (r.changed ? 'ok' : '');
+      why.textContent = r.changed
+        ? 'Example: ' + (r.sampleBefore || '') + ' → ' + (r.sampleAfter || '')
+        : 'The strings are already valid text; nothing was changed.';
+      const blob = new Blob([r.bytes], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      dl.href = URL.createObjectURL(blob);
+      dl.download = f.name.replace(/\.xlsx$/i, '') + '-fixed.xlsx';
+      dl.hidden = false;
+    } catch (err) {
+      v.textContent = 'Could not read this workbook: ' + (err && err.message ? err.message : err);
+      v.className = 'verdict warn';
+      dl.hidden = true;
+    }
+    return;
+  }
   const res = repairBytes(buf);
   const out = document.getElementById('fout');
   out.hidden = false;
@@ -283,6 +319,7 @@ window.addEventListener('error', e => {
   document.querySelector('main').prepend(d);
 });
 
+(async () => {
 if (new URLSearchParams(location.search).get('selftest')) {
   const expected = '订单号,客户,城市\n张三,北京,1,200.00\n';
   const results = [];
@@ -299,11 +336,39 @@ if (new URLSearchParams(location.search).get('selftest')) {
   const r3 = repairBytes(plain);
   results.push(['already-clean CSV untouched', r3 && r3.text === 'id,name\n1,Alice\n', r3 && r3.transform]);
 
+  try {
+    const bin = Uint8Array.from(atob(FIXTURE_XLSX), c => c.charCodeAt(0));
+    const x = await window.MojibakeXlsx.repairXlsx(bin, repairTextString, score);
+    results.push(['xlsx cells repaired', !!(x && x.changed >= 2 && /订单号/.test(x.sampleAfter || '')), 'changed=' + (x && x.changed)]);
+
+    // The output must still be a readable workbook: every part inflates and
+    // every XML part parses. A repair that corrupts the file is worse than none.
+    const outEntries = window.MojibakeXlsx.readZip(x.bytes);
+    const origEntries = window.MojibakeXlsx.readZip(bin);
+    const parser = new DOMParser();
+    let bad = 0, parts = 0;
+    for (const e of outEntries) {
+      const data = await (window.MojibakeXlsx.__readEntry || (async () => null))(x.bytes, e);
+      if (!data) { bad++; continue; }
+      parts++;
+      if (e.name.endsWith('.xml') || e.name.endsWith('.rels')) {
+        const doc = parser.parseFromString(new TextDecoder('utf-8').decode(data), 'application/xml');
+        if (doc.getElementsByTagName('parsererror').length) bad++;
+      }
+    }
+    results.push(['output workbook reopens cleanly',
+      outEntries.length === origEntries.length && parts === origEntries.length && bad === 0,
+      'parts=' + parts + '/' + origEntries.length + ' bad=' + bad]);
+  } catch (e) {
+    results.push(['xlsx cells repaired', false, 'threw: ' + (e && e.message)]);
+  }
+
   const div = document.createElement('div');
   div.id = 'selftest';
   div.textContent = 'SELFTEST ' + results.map(r => (r[1] ? 'PASS' : 'FAIL') + ' [' + r[0] + '] ' + (r[2] || '')).join(' | ');
   document.querySelector('main').prepend(div);
 }
+})();
 
 document.getElementById('go').onclick = run;
 document.getElementById('demo').onclick = () => {
