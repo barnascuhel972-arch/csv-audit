@@ -275,6 +275,14 @@ document.getElementById('file').onchange = async (ev) => {
 // ---- self test (?selftest=1) ------------------------------------------
 // Exercises repairBytes() with real GBK bytes and with already-mangled text,
 // so the file path can be checked without a file picker.
+window.addEventListener('error', e => {
+  const d = document.createElement('div');
+  d.id = 'jserr';
+  d.style.cssText = 'background:#fff3f3;border:1px solid #d33;padding:8px;font:13px monospace;white-space:pre-wrap';
+  d.textContent = 'JS ERROR: ' + (e.message || '') + ' @ ' + (e.filename || '') + ':' + (e.lineno || '');
+  document.querySelector('main').prepend(d);
+});
+
 if (new URLSearchParams(location.search).get('selftest')) {
   const expected = '订单号,客户,城市\n张三,北京,1,200.00\n';
   const results = [];
