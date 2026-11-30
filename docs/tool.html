@@ -51,6 +51,17 @@
     <p class="note" id="why"></p>
   </div>
 
+  <h2 style="margin-top:34px">Or fix a whole CSV file</h2>
+  <p class="note">Pick a <code>.csv</code> / <code>.txt</code> file. It is read in your browser, repaired, and offered back as a
+  download with a UTF-8 BOM so Excel opens it correctly. Nothing is uploaded. For <code>.xlsx</code> (cells inside a workbook)
+  that is a paid job — say so in an issue.</p>
+  <input type="file" id="file" accept=".csv,.txt,text/csv,text/plain">
+  <div class="out" id="fout" hidden>
+    <div class="verdict" id="fverdict"></div>
+    <p class="note" id="fwhy"></p>
+    <a id="dl" download="fixed.csv"><button class="ghost">Download repaired file</button></a>
+  </div>
+
   <p class="note" style="margin-top:26px">Why a "it decoded without error" is not proof: <code>latin-1</code> never
   fails, and <code>b"A\0B\0"</code> is valid UTF-8. This tool only offers a repair when the structure of the input
   supports it; otherwise it says <em>uncertain</em> instead of guessing.</p>
@@ -202,6 +213,88 @@ function run() {
   tableEl.innerHTML = '<tr><th>candidate</th><th>score</th><th>usable</th><th>used</th></tr>' + all
     .slice(0,5).map(c => `<tr><td>${c.name}</td><td>${c.score.toFixed(1)}</td>` +
       `<td>${c.gated?'yes':'no'}</td><td>${best && c.name===best.name?'←':'':''}</td></tr>`).join('');
+}
+
+// ---- whole-file repair -------------------------------------------------
+// Two different situations, both handled:
+//  a) the file on disk is still GBK bytes (Excel showed garbage)  -> decode as GBK directly
+//  b) the file was already saved as mojibake text (UTF-8/cp1252)  -> run the text repair
+function decodeOrNull(bytes, enc) {
+  try { return new TextDecoder(enc, {fatal: true}).decode(bytes); } catch (e) { return null; }
+}
+
+function repairBytes(bytes) {
+  const tries = [];
+  for (const enc of ['utf-8', 'gb18030', 'big5', 'windows-1252']) {
+    const text = decodeOrNull(bytes, enc);
+    if (text === null) continue;
+    const base = score(text).score;
+    const cands = candidates(text).filter(c => c.gated);
+    const best = cands[0];
+    const useBest = best && best.score >= base;
+    tries.push({
+      via: enc,
+      text: useBest ? best.text : text,
+      score: useBest ? best.score : base,
+      transform: useBest ? enc + ' → ' + best.name : enc + ' (no repair needed)',
+      changed: useBest
+    });
+  }
+  if (!tries.length) return null;
+  tries.sort((a, b) => b.score - a.score);
+  return tries[0];
+}
+
+document.getElementById('file').onchange = async (ev) => {
+  const f = ev.target.files[0];
+  if (!f) return;
+  const buf = new Uint8Array(await f.arrayBuffer());
+  const res = repairBytes(buf);
+  const out = document.getElementById('fout');
+  out.hidden = false;
+  const v = document.getElementById('fverdict');
+  const why = document.getElementById('fwhy');
+  const dl = document.getElementById('dl');
+  if (!res) {
+    v.textContent = 'Could not decode this file with any of the encodings I try';
+    v.className = 'verdict warn';
+    dl.hidden = true;
+    return;
+  }
+  v.textContent = 'Best reading: ' + res.transform;
+  v.className = 'verdict ' + (res.changed ? 'ok' : '');
+  why.textContent = 'Score ' + res.score.toFixed(1) + ' (' + f.name + ', ' + f.size + ' bytes). ' +
+    'The download is UTF-8 with a BOM, so Excel opens it correctly on double-click.';
+  const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), new TextEncoder().encode(res.text)],
+                        {type: 'text/csv;charset=utf-8'});
+  dl.href = URL.createObjectURL(blob);
+  dl.download = f.name.replace(/\.(csv|txt)$/i, '') + '-fixed.csv';
+  dl.hidden = false;
+};
+
+// ---- self test (?selftest=1) ------------------------------------------
+// Exercises repairBytes() with real GBK bytes and with already-mangled text,
+// so the file path can be checked without a file picker.
+if (new URLSearchParams(location.search).get('selftest')) {
+  const expected = '订单号,客户,城市\n张三,北京,1,200.00\n';
+  const results = [];
+  const gbkBytes = new Uint8Array([0xB6,0xA9,0xB5,0xA5,0xBA,0xC5,0x2C,0xBF,0xCD,0xBB,0xA7,0x2C,0xB3,0xC7,0xCA,0xD0,0x0A,
+                                   0xD5,0xC5,0xC8,0xFD,0x2C,0xB1,0xB1,0xBE,0xA9,0x2C,0x31,0x2C,0x32,0x30,0x30,0x2E,0x30,0x30,0x0A]);
+  const r1 = repairBytes(gbkBytes);
+  results.push(['GBK bytes on disk', r1 && r1.text === expected, r1 && r1.transform]);
+
+  const mangled = new TextEncoder().encode('\u00b6\u00a9\u00b5\u00a5\u00ba\u00c5,\u00bf\u00cd\u00bb\u00a7,\u00b3\u00c7\u00ca\u00d0\n\u00d5\u00c5\u00c8\u00fd,\u00b1\u00b1\u00be\u00a9,1,200.00\n');
+  const r2 = repairBytes(mangled);
+  results.push(['mojibake text saved as UTF-8', r2 && r2.text === expected, r2 && r2.transform]);
+
+  const plain = new TextEncoder().encode('id,name\n1,Alice\n');
+  const r3 = repairBytes(plain);
+  results.push(['already-clean CSV untouched', r3 && r3.text === 'id,name\n1,Alice\n', r3 && r3.transform]);
+
+  const div = document.createElement('div');
+  div.id = 'selftest';
+  div.textContent = 'SELFTEST ' + results.map(r => (r[1] ? 'PASS' : 'FAIL') + ' [' + r[0] + '] ' + (r[2] || '')).join(' | ');
+  document.querySelector('main').prepend(div);
 }
 
 document.getElementById('go').onclick = run;
