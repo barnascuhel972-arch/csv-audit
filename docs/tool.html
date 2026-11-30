@@ -198,8 +198,10 @@ function run() {
     whyEl.textContent = 'No transform both decodes cleanly and satisfies its structural precondition. ' +
       'A guess here would corrupt text that is probably fine.';
   }
-  tableEl.innerHTML = '<tr><th>candidate</th><th>score</th><th>used</th></tr>' + candidates(src)
-    .slice(0,5).map(c => `<tr><td>${c.name}</td><td>${c.score.toFixed(1)}</td><td>${c===best?'yes':''}</td></tr>`).join('');
+  const all = candidates(src);
+  tableEl.innerHTML = '<tr><th>candidate</th><th>score</th><th>usable</th><th>used</th></tr>' + all
+    .slice(0,5).map(c => `<tr><td>${c.name}</td><td>${c.score.toFixed(1)}</td>` +
+      `<td>${c.gated?'yes':'no'}</td><td>${best && c.name===best.name?'←':'':''}</td></tr>`).join('');
 }
 
 document.getElementById('go').onclick = run;
