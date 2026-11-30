@@ -116,13 +116,15 @@ const isCJK = ch => { const c = ch.codePointAt(0);
   return (c>=0x4E00&&c<=0x9FFF)||(c>=0x3400&&c<=0x4DBF)||(c>=0x3040&&c<=0x30FF)||(c>=0xAC00&&c<=0xD7AF); };
 const isPUA = ch => { const c = ch.codePointAt(0); return c>=0xE000&&c<=0xF8FF; };
 const isC1 = ch => { const c = ch.codePointAt(0); return c>=0x80&&c<=0x9F; };
+const isKana = ch => { const c = ch.codePointAt(0); return (c>=0x3041&&c<=0x309F)||(c>=0x30A1&&c<=0x30FF); };
 
 function score(text) {
   const total = [...text].length || 1;
-  let cjk=0,pua=0,c1=0,repl=0,markers=0,mixing=0;
+  let cjk=0,pua=0,c1=0,repl=0,markers=0,mixing=0,kana=0;
   const chars=[...text];
   for (const ch of chars) {
     if (isCJK(ch)) cjk++;
+    if (isKana(ch)) kana++;
     if (isPUA(ch)) pua++;
     if (isC1(ch)) c1++;
     if (ch === '\uFFFD') repl++;
@@ -134,7 +136,8 @@ function score(text) {
     if ((an&&isCJK(b))||(isCJK(a)&&bn)) mixing++;
   }
   const noisy = pua + c1 + repl + 2*markers + 2*mixing;
-  return {score: Math.max(0, 100*(1-noisy/total)), cjk, pua, c1, markers, mixing, total};
+  return {score: Math.max(0, 100*(1-noisy/total)), cjk, pua, c1, markers, mixing, total,
+          kana, kanaRatio: kana/total};
 }
 
 const TRANSFORMS = [
@@ -225,26 +228,53 @@ function decodeOrNull(bytes, enc) {
   try { return new TextDecoder(enc, {fatal: true}).decode(bytes); } catch (e) { return null; }
 }
 
+// A clean decode is not evidence the encoding was right: the same bytes are
+// often valid in more than one legacy encoding. These adjustments only break
+// ties between readings that both decode cleanly, using the shape of the text.
+function languageFit(enc, sc) {
+  if (enc === 'shift_jis' || enc === 'euc-jp') {
+    if (sc.kana < 2) return -25;                       // Japanese without kana is suspicious
+    if (sc.kanaRatio > 0.03 && sc.kanaRatio < 0.6) return +3;
+    return 0;
+  }
+  if (enc === 'gb18030' || enc === 'big5') {
+    if (sc.kanaRatio > 0.15) return -25;               // Chinese text does not carry kana
+    return 0;
+  }
+  return 0;
+}
+
 function repairBytes(bytes) {
   const tries = [];
-  for (const enc of ['utf-8', 'gb18030', 'big5', 'windows-1252']) {
+  for (const enc of ['utf-8', 'gb18030', 'big5', 'shift_jis', 'euc-jp', 'windows-1252']) {
     const text = decodeOrNull(bytes, enc);
     if (text === null) continue;
     const base = score(text).score;
     const cands = candidates(text).filter(c => c.gated);
     const best = cands[0];
     const useBest = best && best.score >= base;
+    const chosen = useBest ? best.text : text;
+    const adj = base + languageFit(enc, score(chosen));
     tries.push({
       via: enc,
-      text: useBest ? best.text : text,
+      text: chosen,
       score: useBest ? best.score : base,
+      rank: adj,
       transform: useBest ? enc + ' → ' + best.name : enc + ' (no repair needed)',
       changed: useBest
     });
   }
   if (!tries.length) return null;
-  tries.sort((a, b) => b.score - a.score);
-  return tries[0];
+  tries.sort((a, b) => b.rank - a.rank);
+  const top = tries[0];
+  const second = tries[1];
+  // Two good readings that disagree: say so instead of silently picking one.
+  if (second && top.text !== second.text && top.rank - second.rank < 2 &&
+      top.rank >= 97 && second.rank >= 97) {
+    top.ambiguous = true;
+    top.alt = second;
+  }
+  return top;
 }
 
 function repairTextString(text) {
@@ -301,9 +331,34 @@ document.getElementById('file').onchange = async (ev) => {
   v.className = 'verdict ' + (res.changed ? 'ok' : '');
   why.textContent = 'Score ' + res.score.toFixed(1) + ' (' + f.name + ', ' + f.size + ' bytes). ' +
     'The download is UTF-8 with a BOM, so Excel opens it correctly on double-click.';
-  const blob = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), new TextEncoder().encode(res.text)],
-                        {type: 'text/csv;charset=utf-8'});
-  dl.href = URL.createObjectURL(blob);
+  const stamp = t => {
+    const b = new Blob([new Uint8Array([0xEF, 0xBB, 0xBF]), new TextEncoder().encode(t)],
+                       {type: 'text/csv;charset=utf-8'});
+    return URL.createObjectURL(b);
+  };
+  if (res.ambiguous) {
+    v.textContent = 'Two readings fit: ' + res.transform + '   /   ' + res.alt.transform;
+    v.className = 'verdict warn';
+    why.textContent = 'Both decode cleanly and they disagree, so I will not choose silently. ' +
+      'Download both, open them, keep the one that reads correctly. If neither is right, send me the file and I look at it by hand.';
+    dl.href = stamp(res.text);
+    dl.download = f.name.replace(/\.(csv|txt)$/i, '') + '-reading-A.csv';
+    dl.hidden = false;
+    let alt = document.getElementById('dl-alt');
+    if (!alt) {
+      alt = dl.cloneNode(false);
+      alt.id = 'dl-alt';
+      alt.textContent = 'Download reading B';
+      dl.parentNode.insertBefore(alt, dl.nextSibling);
+    }
+    alt.href = stamp(res.alt.text);
+    alt.download = f.name.replace(/\.(csv|txt)$/i, '') + '-reading-B.csv';
+    alt.hidden = false;
+    return;
+  }
+  const stale = document.getElementById('dl-alt');
+  if (stale) stale.hidden = true;
+  dl.href = stamp(res.text);
   dl.download = f.name.replace(/\.(csv|txt)$/i, '') + '-fixed.csv';
   dl.hidden = false;
 };
@@ -335,6 +390,17 @@ if (new URLSearchParams(location.search).get('selftest')) {
   const plain = new TextEncoder().encode('id,name\n1,Alice\n');
   const r3 = repairBytes(plain);
   results.push(['already-clean CSV untouched', r3 && r3.text === 'id,name\n1,Alice\n', r3 && r3.transform]);
+
+  // Japanese Excel writes Shift_JIS by default; these are the real bytes of
+  // "日本語,テスト\n". A Chinese encoding also decodes them, so the kana in the
+  // result is what decides which reading is right.
+  const sjis = new Uint8Array([0x93,0xFA,0x96,0x7B,0x8C,0xEA,0x2C,0x83,0x65,0x83,0x58,0x83,0x67,0x0A]);
+  const r4 = repairBytes(sjis);
+  results.push(['Shift_JIS file reads as Japanese', r4 && r4.text === '日本語,テスト\n', r4 && r4.transform]);
+
+  const eucjp = new Uint8Array([0xC6,0xFC,0xCB,0xDC,0xB8,0xEC,0x2C,0xA5,0xC6,0xA5,0xB9,0xA5,0xC8,0x0A]);
+  const r5 = repairBytes(eucjp);
+  results.push(['EUC-JP file reads as Japanese', r5 && r5.text === '日本語,テスト\n', r5 && r5.transform]);
 
   try {
     const bin = Uint8Array.from(atob(FIXTURE_XLSX), c => c.charCodeAt(0));
