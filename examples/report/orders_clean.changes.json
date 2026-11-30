@@ -1,0 +1,93 @@
+{
+  "tool": "csv-clean",
+  "version": "0.2.0",
+  "generated_at": "2026-11-29T14:14:20+00:00",
+  "input": {
+    "file": "messy_orders.csv",
+    "bytes": 10829,
+    "encoding": "utf-8",
+    "delimiter": ",",
+    "rows": 166,
+    "columns": 8
+  },
+  "output": {
+    "file": "orders_clean.csv",
+    "rows": 161,
+    "columns": 8
+  },
+  "options": {
+    "trim": true,
+    "normalize_nulls": true,
+    "numbers": true,
+    "dedupe": true,
+    "drop_empty": true,
+    "dry_run": false
+  },
+  "changed": true,
+  "changes": [
+    {
+      "operation": "normalize_shape",
+      "rows_padded_or_truncated": 1,
+      "note": "字段数与表头不一致的行已补齐或截断；被截断的多余字段会丢失。"
+    },
+    {
+      "operation": "trim",
+      "cells_changed": 9,
+      "by_column": {
+        "status": 9
+      }
+    },
+    {
+      "operation": "normalize_nulls",
+      "cells_changed": 26,
+      "by_column": {
+        "email": 14,
+        "amount": 12
+      },
+      "note": "N/A、null、none 等占位符统一为空值。"
+    },
+    {
+      "operation": "normalize_numbers",
+      "cells_changed": 16,
+      "by_column": {
+        "amount": 16
+      },
+      "examples": [
+        {
+          "column": "amount",
+          "from": "1,200",
+          "to": "1200"
+        },
+        {
+          "column": "amount",
+          "from": "1,200",
+          "to": "1200"
+        },
+        {
+          "column": "amount",
+          "from": "1,200",
+          "to": "1200"
+        },
+        {
+          "column": "amount",
+          "from": "1,200",
+          "to": "1200"
+        },
+        {
+          "column": "amount",
+          "from": "1,200",
+          "to": "1200"
+        }
+      ],
+      "note": "去掉千分位与货币符号；不做四舍五入或单位换算。"
+    },
+    {
+      "operation": "dedupe",
+      "rows_removed": 5,
+      "note": "只删除清洗后完全相同的行，保留首次出现。"
+    }
+  ],
+  "warnings": [
+    "有 1 行字段数异常，已按表头补齐/截断，请人工核对。"
+  ]
+}

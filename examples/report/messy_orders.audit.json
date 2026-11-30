@@ -1,0 +1,445 @@
+{
+  "tool": "csv-audit",
+  "version": "0.2.0",
+  "generated_at": "2026-11-29T14:14:20+00:00",
+  "file": "messy_orders.csv",
+  "bytes": 10829,
+  "encoding": "utf-8",
+  "delimiter": ",",
+  "dataset": {
+    "rows": 166,
+    "columns": 8,
+    "blank_lines": 0,
+    "empty_rows": 0,
+    "empty_columns": 0,
+    "duplicate_rows": 5,
+    "ragged_rows": 1,
+    "missing_cells": 218,
+    "missing_cells_pct": 16.42,
+    "quality": {
+      "score": 82.6,
+      "completeness": 83.6,
+      "uniqueness": 97.0,
+      "type_consistency": 87.5,
+      "structure": 90.0
+    },
+    "penalties": {
+      "missing": 4.92,
+      "duplicates": 0.6,
+      "mixed_types": 1.88,
+      "ragged": 10.0,
+      "whitespace": 0.03
+    }
+  },
+  "columns": [
+    {
+      "name": "order_id",
+      "type": "text",
+      "total": 166,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "distinct": 161,
+      "distinct_ci": 161,
+      "top": [
+        {
+          "value": "0001",
+          "count": 2,
+          "pct": 1.2
+        },
+        {
+          "value": "0002",
+          "count": 2,
+          "pct": 1.2
+        },
+        {
+          "value": "0003",
+          "count": 2,
+          "pct": 1.2
+        },
+        {
+          "value": "0004",
+          "count": 2,
+          "pct": 1.2
+        },
+        {
+          "value": "0005",
+          "count": 2,
+          "pct": 1.2
+        }
+      ],
+      "numeric": null,
+      "date_range": null,
+      "length": {
+        "min": 4,
+        "max": 4,
+        "mean": 4.0
+      },
+      "whitespace_issues": 0,
+      "leading_zeros": 165,
+      "flags": [
+        "high_cardinality",
+        "leading_zeros"
+      ],
+      "type_counts": {
+        "text": 165,
+        "integer": 1
+      }
+    },
+    {
+      "name": "order_date",
+      "type": "date",
+      "total": 166,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "distinct": 29,
+      "distinct_ci": 29,
+      "top": [
+        {
+          "value": "02/01/2024",
+          "count": 7,
+          "pct": 4.22
+        },
+        {
+          "value": "2024-01-03",
+          "count": 7,
+          "pct": 4.22
+        },
+        {
+          "value": "04/01/2024",
+          "count": 7,
+          "pct": 4.22
+        },
+        {
+          "value": "2024-01-05",
+          "count": 7,
+          "pct": 4.22
+        },
+        {
+          "value": "06/01/2024",
+          "count": 7,
+          "pct": 4.22
+        }
+      ],
+      "numeric": null,
+      "date_range": {
+        "min": "2024-01-01 00:00:00",
+        "max": "2024-02-01 00:00:00"
+      },
+      "length": {
+        "min": 10,
+        "max": 10,
+        "mean": 10.0
+      },
+      "whitespace_issues": 0,
+      "leading_zeros": 0,
+      "flags": [],
+      "type_counts": {
+        "date": 166
+      }
+    },
+    {
+      "name": "customer",
+      "type": "text",
+      "total": 166,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "distinct": 57,
+      "distinct_ci": 57,
+      "top": [
+        {
+          "value": "Diego Garcia",
+          "count": 8,
+          "pct": 4.82
+        },
+        {
+          "value": "郭磊 Wang",
+          "count": 8,
+          "pct": 4.82
+        },
+        {
+          "value": "Diego Rossi",
+          "count": 8,
+          "pct": 4.82
+        },
+        {
+          "value": "Bob Müller",
+          "count": 8,
+          "pct": 4.82
+        },
+        {
+          "value": "Eva Chen",
+          "count": 7,
+          "pct": 4.22
+        }
+      ],
+      "numeric": null,
+      "date_range": null,
+      "length": {
+        "min": 4,
+        "max": 12,
+        "mean": 9.0
+      },
+      "whitespace_issues": 0,
+      "leading_zeros": 0,
+      "flags": [],
+      "type_counts": {
+        "text": 166
+      }
+    },
+    {
+      "name": "email",
+      "type": "email",
+      "total": 166,
+      "missing": 34,
+      "missing_pct": 20.48,
+      "distinct": 127,
+      "distinct_ci": 127,
+      "top": [
+        {
+          "value": "user1@example.com",
+          "count": 2,
+          "pct": 1.52
+        },
+        {
+          "value": "user2@example.com",
+          "count": 2,
+          "pct": 1.52
+        },
+        {
+          "value": "user3@example.com",
+          "count": 2,
+          "pct": 1.52
+        },
+        {
+          "value": "user4@example.com",
+          "count": 2,
+          "pct": 1.52
+        },
+        {
+          "value": "user5@example.com",
+          "count": 2,
+          "pct": 1.52
+        }
+      ],
+      "numeric": null,
+      "date_range": null,
+      "length": {
+        "min": 16,
+        "max": 19,
+        "mean": 18.3
+      },
+      "whitespace_issues": 0,
+      "leading_zeros": 0,
+      "flags": [],
+      "type_counts": {
+        "email": 132
+      }
+    },
+    {
+      "name": "amount",
+      "type": "mixed",
+      "total": 166,
+      "missing": 13,
+      "missing_pct": 7.83,
+      "distinct": 133,
+      "distinct_ci": 133,
+      "top": [
+        {
+          "value": "1,200",
+          "count": 16,
+          "pct": 10.46
+        },
+        {
+          "value": "384.35",
+          "count": 2,
+          "pct": 1.31
+        },
+        {
+          "value": "382.13",
+          "count": 2,
+          "pct": 1.31
+        },
+        {
+          "value": "20.11",
+          "count": 2,
+          "pct": 1.31
+        },
+        {
+          "value": "292.25",
+          "count": 2,
+          "pct": 1.31
+        }
+      ],
+      "numeric": null,
+      "date_range": null,
+      "length": {
+        "min": 4,
+        "max": 6,
+        "mean": 5.8
+      },
+      "whitespace_issues": 0,
+      "leading_zeros": 0,
+      "flags": [
+        "mixed_types"
+      ],
+      "type_counts": {
+        "float": 137,
+        "text": 16
+      }
+    },
+    {
+      "name": "status",
+      "type": "text",
+      "total": 166,
+      "missing": 37,
+      "missing_pct": 22.29,
+      "distinct": 3,
+      "distinct_ci": 3,
+      "top": [
+        {
+          "value": "pending",
+          "count": 53,
+          "pct": 41.09
+        },
+        {
+          "value": "refunded",
+          "count": 40,
+          "pct": 31.01
+        },
+        {
+          "value": "paid",
+          "count": 36,
+          "pct": 27.91
+        }
+      ],
+      "numeric": null,
+      "date_range": null,
+      "length": {
+        "min": 4,
+        "max": 8,
+        "mean": 6.5
+      },
+      "whitespace_issues": 9,
+      "leading_zeros": 0,
+      "flags": [
+        "whitespace"
+      ],
+      "type_counts": {
+        "text": 129
+      }
+    },
+    {
+      "name": "region",
+      "type": "text",
+      "total": 166,
+      "missing": 1,
+      "missing_pct": 0.6,
+      "distinct": 1,
+      "distinct_ci": 1,
+      "top": [
+        {
+          "value": "华东",
+          "count": 165,
+          "pct": 100.0
+        }
+      ],
+      "numeric": null,
+      "date_range": null,
+      "length": {
+        "min": 2,
+        "max": 2,
+        "mean": 2.0
+      },
+      "whitespace_issues": 0,
+      "leading_zeros": 0,
+      "flags": [
+        "constant"
+      ],
+      "type_counts": {
+        "text": 165
+      }
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "total": 166,
+      "missing": 133,
+      "missing_pct": 80.12,
+      "distinct": 1,
+      "distinct_ci": 1,
+      "top": [
+        {
+          "value": "urgent",
+          "count": 33,
+          "pct": 100.0
+        }
+      ],
+      "numeric": null,
+      "date_range": null,
+      "length": {
+        "min": 6,
+        "max": 6,
+        "mean": 6.0
+      },
+      "whitespace_issues": 0,
+      "leading_zeros": 0,
+      "flags": [
+        "high_missing",
+        "constant"
+      ],
+      "type_counts": {
+        "text": 33
+      }
+    }
+  ],
+  "issues": [
+    {
+      "severity": "high",
+      "title": "1 行的字段数与表头不一致",
+      "detail": "常见原因是分隔符冲突、引号未闭合或换行。请检查这些行，否则统计结果会偏移。"
+    },
+    {
+      "severity": "medium",
+      "title": "5 行完全重复",
+      "detail": "完全相同的行通常是重复录入或多次导出造成的，建议去重或确认业务含义。"
+    },
+    {
+      "severity": "medium",
+      "title": "缺失单元格占 16.4%",
+      "detail": "存在一定比例的缺失值，建议逐列确认是否可接受。"
+    },
+    {
+      "severity": "medium",
+      "title": "1 列存在混合类型：amount",
+      "detail": "同一列里数字、文本或日期混杂，会导致排序、求和或筛选出错。建议统一格式。"
+    },
+    {
+      "severity": "low",
+      "title": "9 个单元格含首尾空白",
+      "detail": "首尾空格会让相同的值被当作不同值统计，建议统一去除。"
+    },
+    {
+      "severity": "low",
+      "title": "2 列只有一个取值：region、note",
+      "detail": "单一值列通常对分析没有贡献，可确认是否为固定常量。"
+    },
+    {
+      "severity": "low",
+      "title": "1 列存在前导零：order_id",
+      "detail": "编号类字段（如 00123）被当作数字会丢失前导零，导入时请按文本处理。"
+    },
+    {
+      "severity": "low",
+      "title": "1 列几乎每行都不同：order_id",
+      "detail": "高基数列多为编号或自由文本，适合做明细而非分组统计。"
+    }
+  ],
+  "recommendations": [
+    "先修复字段数异常的行，再重新体检。",
+    "确认业务含义后删除或合并重复行。",
+    "对缺失率高的列，区分「没有值」与「值为空」，并记录处理规则。",
+    "统一混合类型列的格式，例如数字去掉单位和千分位。",
+    "批量去除首尾空白后再做去重与匹配。",
+    "编号类字段按文本导入，保留前导零。"
+  ]
+}

@@ -1,0 +1,427 @@
+{
+  "tool": "csv-audit",
+  "version": "0.2.0",
+  "generated_at": "2026-11-29T14:14:20+00:00",
+  "file": "orders_clean.csv",
+  "bytes": 10364,
+  "encoding": "utf-8",
+  "delimiter": ",",
+  "dataset": {
+    "rows": 161,
+    "columns": 8,
+    "blank_lines": 0,
+    "empty_rows": 0,
+    "empty_columns": 0,
+    "duplicate_rows": 0,
+    "ragged_rows": 0,
+    "missing_cells": 213,
+    "missing_cells_pct": 16.54,
+    "quality": {
+      "score": 95.0,
+      "completeness": 83.5,
+      "uniqueness": 100.0,
+      "type_consistency": 100.0,
+      "structure": 100.0
+    },
+    "penalties": {
+      "missing": 4.96,
+      "duplicates": 0.0,
+      "mixed_types": 0.0,
+      "ragged": 0.0,
+      "whitespace": 0.0
+    }
+  },
+  "columns": [
+    {
+      "name": "order_id",
+      "type": "text",
+      "total": 161,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "distinct": 161,
+      "distinct_ci": 161,
+      "top": [
+        {
+          "value": "0001",
+          "count": 1,
+          "pct": 0.62
+        },
+        {
+          "value": "0002",
+          "count": 1,
+          "pct": 0.62
+        },
+        {
+          "value": "0003",
+          "count": 1,
+          "pct": 0.62
+        },
+        {
+          "value": "0004",
+          "count": 1,
+          "pct": 0.62
+        },
+        {
+          "value": "0005",
+          "count": 1,
+          "pct": 0.62
+        }
+      ],
+      "numeric": null,
+      "date_range": null,
+      "length": {
+        "min": 4,
+        "max": 4,
+        "mean": 4.0
+      },
+      "whitespace_issues": 0,
+      "leading_zeros": 160,
+      "flags": [
+        "high_cardinality",
+        "leading_zeros"
+      ],
+      "type_counts": {
+        "text": 160,
+        "integer": 1
+      }
+    },
+    {
+      "name": "order_date",
+      "type": "date",
+      "total": 161,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "distinct": 29,
+      "distinct_ci": 29,
+      "top": [
+        {
+          "value": "02/01/2024",
+          "count": 6,
+          "pct": 3.73
+        },
+        {
+          "value": "2024-01-03",
+          "count": 6,
+          "pct": 3.73
+        },
+        {
+          "value": "04/01/2024",
+          "count": 6,
+          "pct": 3.73
+        },
+        {
+          "value": "2024-01-05",
+          "count": 6,
+          "pct": 3.73
+        },
+        {
+          "value": "06/01/2024",
+          "count": 6,
+          "pct": 3.73
+        }
+      ],
+      "numeric": null,
+      "date_range": {
+        "min": "2024-01-01 00:00:00",
+        "max": "2024-02-01 00:00:00"
+      },
+      "length": {
+        "min": 10,
+        "max": 10,
+        "mean": 10.0
+      },
+      "whitespace_issues": 0,
+      "leading_zeros": 0,
+      "flags": [],
+      "type_counts": {
+        "date": 161
+      }
+    },
+    {
+      "name": "customer",
+      "type": "text",
+      "total": 161,
+      "missing": 0,
+      "missing_pct": 0.0,
+      "distinct": 57,
+      "distinct_ci": 57,
+      "top": [
+        {
+          "value": "Bob Müller",
+          "count": 8,
+          "pct": 4.97
+        },
+        {
+          "value": "Diego Garcia",
+          "count": 7,
+          "pct": 4.35
+        },
+        {
+          "value": "郭磊 Wang",
+          "count": 7,
+          "pct": 4.35
+        },
+        {
+          "value": "Diego Rossi",
+          "count": 7,
+          "pct": 4.35
+        },
+        {
+          "value": "Eva Chen",
+          "count": 7,
+          "pct": 4.35
+        }
+      ],
+      "numeric": null,
+      "date_range": null,
+      "length": {
+        "min": 4,
+        "max": 12,
+        "mean": 9.0
+      },
+      "whitespace_issues": 0,
+      "leading_zeros": 0,
+      "flags": [],
+      "type_counts": {
+        "text": 161
+      }
+    },
+    {
+      "name": "email",
+      "type": "email",
+      "total": 161,
+      "missing": 34,
+      "missing_pct": 21.12,
+      "distinct": 127,
+      "distinct_ci": 127,
+      "top": [
+        {
+          "value": "user1@example.com",
+          "count": 1,
+          "pct": 0.79
+        },
+        {
+          "value": "user2@example.com",
+          "count": 1,
+          "pct": 0.79
+        },
+        {
+          "value": "user3@example.com",
+          "count": 1,
+          "pct": 0.79
+        },
+        {
+          "value": "user4@example.com",
+          "count": 1,
+          "pct": 0.79
+        },
+        {
+          "value": "user5@example.com",
+          "count": 1,
+          "pct": 0.79
+        }
+      ],
+      "numeric": null,
+      "date_range": null,
+      "length": {
+        "min": 16,
+        "max": 19,
+        "mean": 18.3
+      },
+      "whitespace_issues": 0,
+      "leading_zeros": 0,
+      "flags": [],
+      "type_counts": {
+        "email": 127
+      }
+    },
+    {
+      "name": "amount",
+      "type": "float",
+      "total": 161,
+      "missing": 13,
+      "missing_pct": 8.07,
+      "distinct": 133,
+      "distinct_ci": 133,
+      "top": [
+        {
+          "value": "1200",
+          "count": 16,
+          "pct": 10.81
+        },
+        {
+          "value": "384.35",
+          "count": 1,
+          "pct": 0.68
+        },
+        {
+          "value": "382.13",
+          "count": 1,
+          "pct": 0.68
+        },
+        {
+          "value": "20.11",
+          "count": 1,
+          "pct": 0.68
+        },
+        {
+          "value": "292.25",
+          "count": 1,
+          "pct": 0.68
+        }
+      ],
+      "numeric": {
+        "min": 6.42,
+        "max": 1200.0,
+        "mean": 362.4858783783784,
+        "median": 290.63,
+        "p25": 185.845,
+        "p75": 412.9175,
+        "std": 316.69214337946954,
+        "zeros": 0,
+        "negatives": 0
+      },
+      "date_range": null,
+      "length": {
+        "min": 4,
+        "max": 6,
+        "mean": 5.6
+      },
+      "whitespace_issues": 0,
+      "leading_zeros": 0,
+      "flags": [],
+      "type_counts": {
+        "float": 132,
+        "integer": 16
+      }
+    },
+    {
+      "name": "status",
+      "type": "text",
+      "total": 161,
+      "missing": 36,
+      "missing_pct": 22.36,
+      "distinct": 3,
+      "distinct_ci": 3,
+      "top": [
+        {
+          "value": "pending",
+          "count": 51,
+          "pct": 40.8
+        },
+        {
+          "value": "refunded",
+          "count": 40,
+          "pct": 32.0
+        },
+        {
+          "value": "paid",
+          "count": 34,
+          "pct": 27.2
+        }
+      ],
+      "numeric": null,
+      "date_range": null,
+      "length": {
+        "min": 4,
+        "max": 8,
+        "mean": 6.5
+      },
+      "whitespace_issues": 0,
+      "leading_zeros": 0,
+      "flags": [],
+      "type_counts": {
+        "text": 125
+      }
+    },
+    {
+      "name": "region",
+      "type": "text",
+      "total": 161,
+      "missing": 1,
+      "missing_pct": 0.62,
+      "distinct": 1,
+      "distinct_ci": 1,
+      "top": [
+        {
+          "value": "华东",
+          "count": 160,
+          "pct": 100.0
+        }
+      ],
+      "numeric": null,
+      "date_range": null,
+      "length": {
+        "min": 2,
+        "max": 2,
+        "mean": 2.0
+      },
+      "whitespace_issues": 0,
+      "leading_zeros": 0,
+      "flags": [
+        "constant"
+      ],
+      "type_counts": {
+        "text": 160
+      }
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "total": 161,
+      "missing": 129,
+      "missing_pct": 80.12,
+      "distinct": 1,
+      "distinct_ci": 1,
+      "top": [
+        {
+          "value": "urgent",
+          "count": 32,
+          "pct": 100.0
+        }
+      ],
+      "numeric": null,
+      "date_range": null,
+      "length": {
+        "min": 6,
+        "max": 6,
+        "mean": 6.0
+      },
+      "whitespace_issues": 0,
+      "leading_zeros": 0,
+      "flags": [
+        "high_missing",
+        "constant"
+      ],
+      "type_counts": {
+        "text": 32
+      }
+    }
+  ],
+  "issues": [
+    {
+      "severity": "medium",
+      "title": "缺失单元格占 16.5%",
+      "detail": "存在一定比例的缺失值，建议逐列确认是否可接受。"
+    },
+    {
+      "severity": "low",
+      "title": "2 列只有一个取值：region、note",
+      "detail": "单一值列通常对分析没有贡献，可确认是否为固定常量。"
+    },
+    {
+      "severity": "low",
+      "title": "1 列存在前导零：order_id",
+      "detail": "编号类字段（如 00123）被当作数字会丢失前导零，导入时请按文本处理。"
+    },
+    {
+      "severity": "low",
+      "title": "1 列几乎每行都不同：order_id",
+      "detail": "高基数列多为编号或自由文本，适合做明细而非分组统计。"
+    }
+  ],
+  "recommendations": [
+    "对缺失率高的列，区分「没有值」与「值为空」，并记录处理规则。",
+    "编号类字段按文本导入，保留前导零。"
+  ]
+}

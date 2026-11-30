@@ -1,0 +1,8 @@
+{
+  "file": "publish/sample/garbled.xlsx",
+  "written": "publish/sample/fixed.xlsx",
+  "verdict": "repairable",
+  "transform": "cp1252->gb18030",
+  "changed_cells": 11,
+  "failed_cells": 0
+}
