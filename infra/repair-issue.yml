@@ -1,0 +1,32 @@
+# Ready to install at .github/workflows/repair-issue.yml once the GitHub token
+# has the `workflow` scope. Nothing else is needed: no server, no hosting.
+name: repair-issue
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Repair the pasted block
+        id: repair
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python3 tools/repair_issue.py
+      - name: Comment back
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$ISSUE" --body-file - <<'EOF_COMMENT'
+          ${{ steps.repair.outputs.comment }}
+          EOF_COMMENT
