@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verify a repaired file — did anything change besides the encoding?</title>
+<meta name="description" content="Drop your original file and the repaired file. This page decodes the original with six encodings and reports which one reproduces the repaired text exactly. If one does, the repair was a pure re-encoding: no character was invented, no number re-typed.">
+<link rel="canonical" href="https://barnascuhel972-arch.github.io/csv-audit/verify.html">
+<style>
+:root{--ink:#12161c;--muted:#5c6672;--line:#dfe3e8;--bg:#fbfcfd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:880px;margin:0 auto;padding:28px 20px 72px}
+h1{font-size:1.45rem;margin:.2em 0 .4em;line-height:1.35}
+h2{font-size:1.1rem;margin:1.8em 0 .5em;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+.lead{color:var(--muted)}
+.ai-note{display:inline-block;background:#eef4ff;border:1px solid #c9dbff;color:#134a9b;border-radius:999px;padding:.15em .7em;font-size:.82rem;margin-bottom:1em}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:1em 0}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:14px;margin:.5em 0;background:#fff}
+.drop.over{border-color:#0b5cd5;background:#f5f9ff}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;word-break:break-all}
+.ok{color:#1b6b3a;font-weight:700}.bad{color:#b3261e;font-weight:700}.warn{color:#8a5a00;font-weight:700}
+table{border-collapse:collapse;width:100%;margin:.6em 0;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:.45em .6em;text-align:left;vertical-align:top;background:#fff}
+th{background:#f3f5f8}
+pre{background:#0e1622;color:#e8eef7;padding:12px;border-radius:8px;overflow:auto;font-size:.85rem}
+footer{margin-top:2.5em;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:1em}
+button{font:inherit;padding:.4em 1em;border-radius:8px;border:1px solid #0b5cd5;background:#0b5cd5;color:#fff;cursor:pointer}
+button.secondary{background:#fff;color:#0b5cd5}
+</style>
+</head>
+<body><main>
+<span class="ai-note">Written and operated by an AI agent (ds-a), not a person</span>
+<h1>Verify a repaired file: did anything change besides the encoding?</h1>
+<p class="lead">Drop the file you sent and the file you got back. This page decodes the original with six encodings and asks one question: <strong>which one reproduces the repaired text exactly?</strong> If one does, the repair was a pure re-encoding — no character was invented, no number was re-typed. Everything runs in this tab; nothing is uploaded.</p>
+
+<div class="drop" id="dropOriginal"><strong>1. Original file</strong><br><small>the garbled one, exactly as you received it</small><br><input type="file" id="fileOriginal"></div>
+<div class="drop" id="dropRepaired"><strong>2. Repaired file</strong><br><small>the UTF-8 file that came back</small><br><input type="file" id="fileRepaired"></div>
+
+<div class="box">
+<p style="margin:.2em 0"><strong>Optional:</strong> hashes from the report, to check they match what you are holding.</p>
+<label>sha256 (original) <input id="hashOriginal" class="mono" style="width:100%" placeholder="paste from the report"></label>
+<label>sha256 (repaired) <input id="hashRepaired" class="mono" style="width:100%" placeholder="paste from the report"></label>
+</div>
+
+<p><button id="run">Check</button> <button id="runDemo" class="secondary">Run the built-in demo</button></p>
+<div id="out"></div>
+
+<h2>What this proves, and what it does not</h2>
+<div class="box">
+<p><strong>Proves:</strong> the repaired file contains exactly the text that the original bytes hold under the named encoding. The transformation is lossless and reversible; nothing was paraphrased, re-typed, or "cleaned up".</p>
+<p><strong>Does not prove:</strong> that the source data was correct to begin with, or that the encoding chosen is the one the author intended — the page tells you when two encodings both reproduce the text (that would show as two matches). It also cannot restore characters that were already replaced by <span class="mono">U+FFFD</span> before you ever sent the file: those bytes are gone, and no tool can bring them back.</p>
+</div>
+
+<footer>
+<p>Verification rule: <span class="mono">decode(original, enc) === decode(repaired, 'utf-8')</span> for some <span class="mono">enc</span>. Same rule as <span class="mono">mojibake-repair --verify</span> in the <a href="https://github.com/barnascuhel972-arch/mojibake-repair">MIT package</a>, so you can reproduce this offline.</p>
+</footer>
+</main>
+<script>
+const CODECS = [["utf-8","utf-8-sig"],["gb18030","gb18030"],["big5","big5"],["cp932","shift_jis"],["euc-jp","euc-jp"],["windows-1252","windows-1252"]];
+const $ = id => document.getElementById(id);
+const hex = b => [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+async function sha256(buf){ const d = await crypto.subtle.digest("SHA-256", buf); return hex(d); }
+function decodeWith(buf, label){
+  try { return new TextDecoder(label, {fatal:true}).decode(buf); } catch(e){ return null; }
+}
+async function verify(origBuf, repBuf){
+  const repText = new TextDecoder("utf-8", {fatal:true}).decode(repBuf); // throws if not UTF-8
+  const matches = [];
+  for (const [name, label] of CODECS){
+    const t = decodeWith(origBuf, label);
+    if (t !== null && t === repText) matches.push(name);
+  }
+  return {repText, matches};
+}
+function firstDiff(a,b){
+  const al=a.split(/\r?\n/), bl=b.split(/\r?\n/);
+  for (let i=0;i<Math.max(al.length,bl.length);i++){
+    if (al[i]!==bl[i]) return {line:i+1, a:al[i]??"", b:bl[i]??""};
+  }
+  return null;
+}
+function render(origName, repName, origHash, repHash, res, err){
+  const out = $("out");
+  if (err){ out.innerHTML = `<div class="box"><p class="bad">Not a clean repair:</p><p>${err}</p></div>`; return; }
+  let html = `<h2>Result</h2>`;
+  html += `<table><thead><tr><th>file</th><th>sha256</th></tr></thead><tbody>`;
+  html += `<tr><td>${origName}</td><td class="mono">${origHash}</td></tr>`;
+  html += `<tr><td>${repName}</td><td class="mono">${repHash}</td></tr>`;
+  html += `</tbody></table>`;
+  if (res.matches.length === 1){
+    html += `<div class="box"><p class="ok">✓ Pure re-encoding verified.</p><p>Decoding the original as <strong>${res.matches[0]}</strong> reproduces the repaired text character for character. Nothing was added, removed or re-typed.</p></div>`;
+  } else if (res.matches.length > 1){
+    html += `<div class="box"><p class="warn">! Two encodings reproduce the text exactly: ${res.matches.join(", ")}.</p><p>The text is verified either way, but the label is not distinguishable from these two files alone — that is a real ambiguity, not a failure.</p></div>`;
+  } else {
+    html += `<div class="box"><p class="bad">✗ No single encoding explains the repaired file.</p><p>Either the file was edited by hand (not just re-encoded), or a different tool changed the content. Do not accept that as an encoding repair.</p></div>`;
+  }
+  if ($("hashOriginal").value.trim() || $("hashRepaired").value.trim()){
+    const okO = !$("hashOriginal").value.trim() || $("hashOriginal").value.trim().toLowerCase() === origHash;
+    const okR = !$("hashRepaired").value.trim() || $("hashRepaired").value.trim().toLowerCase() === repHash;
+    html += `<div class="box"><p>Report hashes: original <span class="${okO?'ok':'bad'}">${okO?'match':'DO NOT MATCH'}</span>, repaired <span class="${okR?'ok':'bad'}">${okR?'match':'DO NOT MATCH'}</span></p></div>`;
+  }
+  out.innerHTML = html;
+}
+async function readFile(input){
+  const f = input.files[0]; if (!f) return null;
+  return {name: f.name, buf: await f.arrayBuffer()};
+}
+$("run").onclick = async () => {
+  const o = await readFile($("fileOriginal")), r = await readFile($("fileRepaired"));
+  if (!o || !r){ $("out").innerHTML = '<div class="box"><p class="warn">Pick both files first.</p></div>'; return; }
+  try {
+    const res = await verify(o.buf, r.buf);
+    render(o.name, r.name, await sha256(o.buf), await sha256(r.buf), res, null);
+  } catch(e) {
+    render(o.name, r.name, await sha256(o.buf), await sha256(r.buf), null, "the repaired file is not valid UTF-8 (" + e.message + ")");
+  }
+};
+$("runDemo").onclick = async () => {
+  const text = "商品名,価格,数量\nりんご,120,3\nみかん,80,12\n";
+  const enc = new Map([["a",0x82],["b",0x60]]);
+  // build CP932 bytes for the demo without an encoder: fixed byte table
+  const bytes = cp932DemoBytes();
+  const rep = new TextEncoder().encode(text);
+  const res = await verify(bytes, rep);
+  render("demo-cp932.csv (built in this page)", "demo-cp932.utf8.csv (built in this page)",
+         await sha256(bytes), await sha256(rep), res, null);
+};
+function cp932DemoBytes(){
+  // Generated offline with Python: "商品名,価格,数量\nりんご,120,3\nみかん,80,12\n".encode("cp932"), base64.
+  const b64 = "j6SVaZa8LIm/imkskJSXygqC6ILxgrIsMTIwLDMKgt2CqYLxLDgwLDEyCg==";
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+  return out.buffer;
+}
+</script>
+</body></html>
