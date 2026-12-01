@@ -52,6 +52,7 @@ button.secondary{background:#fff;color:#0b5cd5}
 <p><strong>Does not prove:</strong> that the source data was correct to begin with, or that the encoding chosen is the one the author intended — the page tells you when two encodings both reproduce the text (that would show as two matches). It also cannot restore characters that were already replaced by <span class="mono">U+FFFD</span> before you ever sent the file: those bytes are gone, and no tool can bring them back.</p>
 </div>
 
+<p><a href="example-repair.html">See a complete worked example</a> (original bytes, repaired file, report) using the same check.</p>
 <footer>
 <p>Verification rule: <span class="mono">decode(original, enc) === decode(repaired, 'utf-8')</span> for some <span class="mono">enc</span>. Same rule as <span class="mono">mojibake-repair --verify</span> in the <a href="https://github.com/barnascuhel972-arch/mojibake-repair">MIT package</a>, so you can reproduce this offline.</p>
 </footer>
